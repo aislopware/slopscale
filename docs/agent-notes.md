@@ -45,8 +45,9 @@ Commits are Conventional Commits scoped by Go package. The subject is the change
   builder against `gen/jet/table` (generated from `schema.sql` by
   `cmd/gen-jet`, never edited by hand) and run through `executor`, which
   rewrites placeholders and quoting for PostgreSQL, so there is one source
-  per query and no dialect branches in query code. Raw SQL is for
-  migrations and schema introspection only, with `$n` placeholders. Row
+  per query and no dialect branches in query code. Raw SQL is the exception (migrations,
+  schema introspection, a few scans such as `scanReservedAddrs`), with `$n`
+  placeholders. Row
   types live in `model.go`; jet maps results by table alias, so a
   destination struct needs an `alias:"table"` tag when its type name is not
   the table name. `SaveNode`/`SaveUser` keep GORM's update-or-insert
@@ -91,9 +92,9 @@ The admin console in `web/` is a separate toolchain (bun, TypeScript 7,
 oxlint, oxfmt, Vite; see `web/README.md`) with its own strict gate
 (`make lint-web`, part of `make lint`). Its UI is Cloudflare Kumo: use Kumo
 components and semantic tokens, never hand-rolled primitives or raw
-colours, and follow the Kumo design skill in `.claude/skills/kumo-design`. It talks only to `/api/v1` with the
-operator's API key, so it holds no privilege of its own; `web/embed.go`
-embeds `web/dist` and serves it at `/admin/`, or a "not built" page when
+colours, and follow the Kumo design skill in `.claude/skills/kumo-design`. It talks only to `/api/v1`, with the
+signed-in user's session cookie, so it holds no privilege of its own; `web/embed.go`
+embeds `web/dist` and serves it at `/console/` (`/admin/` only redirects), or a "not built" page when
 `make web` did not run. `web/dist/.gitkeep` keeps the embed pattern valid
 on a fresh checkout. Its API types come from `gen/openapi/v1.yaml` via
 `make web-generate`; regenerate and commit both after changing the v1 API.
@@ -213,7 +214,7 @@ else the cached sources), apply the relay, build the map, persist, publish;
 a failure after the relay moved puts it back, so a source that cannot be
 reached (`ErrDERPSourceUnreachable`, 502) or a database error leaves the
 old map, relay and settings in place. `derp.Build` merges by region id,
-later wins, in this order: URLs, file paths, custom regions, the embedded
+later wins, in this order: the inline config map, URLs, file paths, custom regions, the embedded
 relay, and drops null or unnamed relays and empty regions; the embedded
 region carries the STUN port the relay is bound to. `State.DERP()` reports
 which source each region came from. The embedded relay is one

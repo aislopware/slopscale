@@ -10,4 +10,4 @@ Slopscale is a fork of headscale, the Tailscale control server in Go, with an ad
 - Measure before changing `NodeStore` or `hscontrol/mapper/`: both are on the MapRequest hot path.
 - `--no-verify` only for WIP commits on feature branches.
 
-Read the matching section of [docs/agent-notes.md](docs/agent-notes.md) before touching a subsystem, running an integration test, committing or releasing. The console uses only Kumo components and semantic tokens (`web/README.md`).
+Read the matching section of [docs/agent-notes.md](docs/agent-notes.md) before touching a subsystem, running an integration test, committing or releasing. `hscontrol/api/v2/` has its own [README](hscontrol/api/v2/README.md). The console uses only Kumo components and semantic tokens (`web/README.md`).
